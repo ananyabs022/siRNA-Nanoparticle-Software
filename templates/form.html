@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html>
+	<head>
+		<title>Job Submission</title>
+		<style>
+			* {
+				box-sizing: border-box;
+				padding: 0;
+				margin: 0;
+				font-family: "Courier New", Courier, monospace;
+			}
+
+			:root {
+				--ACCENT-COLOR: #b54200;
+				--BUTTON-BGCOLOR: #682600;
+				--BODY-BGCOLOR: black;
+				--BODY-COLOR: white;
+				color-scheme: dark;
+			}
+
+			html {
+				font-size: 1.2rem;
+			}
+
+			::selection {
+				background-color: var(--ACCENT-COLOR);
+			}
+
+			h1 {
+				padding: 3rem;
+				text-align: center;
+			}
+
+			body {
+				color: var(--BODY-COLOR);
+				background-color: var(--BODY-BGCOLOR);
+			}
+
+			#job-form {
+				display: flex;
+				flex-direction: column;
+				align-items: center;
+			}
+
+			label {
+				padding: 0.5rem;
+				display: block;
+			}
+
+			textarea {
+				color: var(--BODY-COLOR);
+				background-color: var(--BODY-BGCOLOR);
+				display: block;
+				padding: 0.5rem;
+				border-radius: 0.5rem;
+				border: white 1px solid;
+				width: 100%;
+			}
+
+			select {
+				color: var(--BODY-COLOR);
+				background-color: var(--BODY-BGCOLOR);
+				display: block;
+				padding: 0.5rem;
+				border-radius: 0.5rem;
+				border: white 1px solid;
+			}
+
+			.input-container {
+				display: block;
+				padding: 0.5rem;
+				width: max(50vw, 300px);
+			}
+
+			.clicky-button {
+				font-size: 1rem;
+				margin: 0.5rem;
+				padding: 0.6rem;
+				border: 2px solid var(--ACCENT-COLOR);
+				background-color: var(--BUTTON-BGCOLOR);
+				border-radius: 5px;
+				color: var(--BODY-COLOR);
+				transition: box-shadow 0.5s;
+				text-decoration: none;
+			}
+
+			.clicky-button:hover {
+				box-shadow: inset 0 -4rem 0 var(--ACCENT-COLOR);
+			}
+
+			#buttons-container {
+				display: flex;
+				justify-content: flex-start;
+				width: 100%;
+				margin: 1.5rem 0;
+			}
+
+			.job-id {
+				align-self: flex-start;
+				padding-top: 1rem;
+			}
+
+			.email {
+				width: max(50vw, 300px);
+			}
+		</style>
+	</head>
+	<body>
+		<h1>MIT-MAHE Software</h1>
+		<div class="form-container">
+			<form id="job-form">
+				<div class="input-container">
+					<label for="mRNA_sequence">mRNA sequence:</label>
+					<textarea id="mRNA_sequence" name="mRNA_sequence" rows="15" required>
+Enter target gene/mRNA sequence</textarea
+					>
+					<label for="nanoparticle">Choose a nanoparticle type:</label>
+					<select name="nanoparticle" id="nanoparticle">
+						<option value="None">None</option>
+						<option value="Lipid">Lipid</option>
+						<option value="Chitosan">Chitosan</option>
+					</select>
+					<p class="job-id"></p>
+					<div id="buttons-container">
+						<button type="submit" id="submit" class="clicky-button">Design siRNA</button>
+					</div>
+				</div>
+				<p class="email">
+					If you are working on making siRNA-nanoparticle systems and would like to contribute to
+					us, send us data at
+					<a href="mailto:softwareigemmitmahe@gmail.com">softwareigemmitmahe@gmail.com</a>
+				</p>
+			</form>
+		</div>
+		<script>
+			document.getElementById("job-form").addEventListener("submit", async function (e) {
+				e.preventDefault();
+				const sequence = e.target.mRNA_sequence.value;
+				console.log(sequence);
+				const formattedSequence = sequence
+					.split("\n")
+					.filter((str) => !(str.startsWith(">") || str.startsWith(";")))
+					.join("");
+				console.log(formattedSequence);
+				if (/^[AUGCTaugct]+$/.test(formattedSequence) != true) {
+					alert("Please enter a valid sequence");
+					return;
+				}
+				const nanoparticle = e.target.nanoparticle.value;
+				const response = await fetch("/submit", {
+					method: "POST",
+					headers: { "Content-Type": "application/json" },
+					body: JSON.stringify({ sequence: formattedSequence, nanoparticle: nanoparticle }),
+				});
+				const data = await response.json();
+
+				const submitButton = document.querySelector("#submit");
+				submitButton.style.display = "none";
+
+				const checkStatusButton = document.createElement("a");
+				checkStatusButton.classList.add("clicky-button");
+				checkStatusButton.href = `/status?job_id=${data.job_id}`;
+				checkStatusButton.innerHTML = "Check Status";
+				document.getElementById("buttons-container").appendChild(checkStatusButton);
+
+				const anotherJobButton = document.createElement("a");
+				anotherJobButton.classList.add("clicky-button");
+				anotherJobButton.href = "/";
+				anotherJobButton.innerHTML = "Submit Another Job";
+				document.getElementById("buttons-container").appendChild(anotherJobButton);
+
+				const jobIDText = document.querySelector(".job-id");
+				jobIDText.innerHTML = `JOB ID: ${data.job_id}`;
+			});
+		</script>
+	</body>
+</html>

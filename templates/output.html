@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html>
+	<head>
+		<title>Job Output</title>
+		<style>
+			* {
+				box-sizing: border-box;
+				padding: 0;
+				margin: 0;
+				font-family: "Courier New", Courier, monospace;
+			}
+
+			:root {
+				--ACCENT-COLOR: #b54200;
+				--BUTTON-BGCOLOR: #682600;
+				--BODY-BGCOLOR: black;
+				--BODY-COLOR: white;
+				color-scheme: dark;
+			}
+
+			html {
+				font-size: 1.2rem;
+			}
+
+			::selection {
+				background-color: var(--ACCENT-COLOR);
+			}
+
+			h1 {
+				padding: 3rem;
+				text-align: center;
+			}
+
+			body {
+				color: var(--BODY-COLOR);
+				background-color: var(--BODY-BGCOLOR);
+				display: flex;
+				flex-direction: column;
+				align-items: center;
+			}
+
+			.body-container {
+				width: 50vw;
+				display: flex;
+				flex-direction: column;
+				justify-content: center;
+				align-items: center;
+			}
+
+			.details-container {
+				padding: 1rem;
+			}
+
+			.details-container p {
+				padding: 0.3rem;
+			}
+
+			#table_container {
+				padding: 1rem;
+			}
+
+			table {
+				border-collapse: separate;
+				border-spacing: 0;
+				border-radius: 1rem;
+				border: 1px solid #292929;
+			}
+
+			td,
+			th {
+				padding: 0.8rem;
+				font-size: 0.8rem;
+			}
+
+			th {
+				background-color: var(--BUTTON-BGCOLOR);
+			}
+
+			th:first-child {
+				border-top-left-radius: 1rem;
+			}
+
+			th:last-child {
+				border-top-right-radius: 1rem;
+			}
+
+			tr:nth-child(2n) {
+				background-color: #292929;
+			}
+
+			tr:last-child td:first-child {
+				border-bottom-left-radius: 1rem;
+			}
+
+			tr:last-child td:last-child {
+				border-bottom-right-radius: 1rem;
+			}
+
+			.page-bottom {
+				padding: 2rem 0;
+			}
+
+			.clicky-button {
+				font-size: 1rem;
+				margin: 0.5rem;
+				padding: 0.6rem;
+				border: 2px solid var(--ACCENT-COLOR);
+				background-color: var(--BUTTON-BGCOLOR);
+				border-radius: 5px;
+				color: var(--BODY-COLOR);
+				transition: box-shadow 0.5s;
+				text-decoration: none;
+				align-self: center;
+			}
+
+			.clicky-button:hover {
+				box-shadow: inset 0 -4rem 0 var(--ACCENT-COLOR);
+			}
+		</style>
+	</head>
+	<body>
+		<h1>Job Output</h1>
+		<div class="details-container">
+			<p><strong>ID:</strong> {{ job.id }}</p>
+			<p><strong>Nanoparticle Type:</strong> {{ job.nanoparticle }}</p>
+			{% if job.nanoparticle != "None" %}
+			<p><strong>Predicted Docking Score: Lower is better</strong></p>
+			{% endif %}
+			<p><strong>All sequences are 5' → 3'</strong></p>
+			<p><strong>Output:</strong></p>
+
+			<div id="table_container"></div>
+		</div>
+
+		<div class="page-bottom">
+			<a href="/output/csv/{{ job.id }}" class="clicky-button">Download Output as CSV</a>
+			<a href="/" class="clicky-button">Submit Another Job</a>
+		</div>
+		<script>
+			function createTableFromJSON(data) {
+				const table = document.createElement("table");
+				const thead = document.createElement("thead");
+				const tbody = document.createElement("tbody");
+
+				const headerRow = document.createElement("tr");
+				const serialNumber = document.createElement("th");
+				serialNumber.textContent = "Sl. no.";
+				headerRow.appendChild(serialNumber);
+				const keys = Object.keys(data[0]);
+				keys.forEach((key) => {
+					const th = document.createElement("th");
+					th.textContent = key;
+					headerRow.appendChild(th);
+				});
+				thead.appendChild(headerRow);
+
+				console.log(data);
+				let i = 1;
+				data.forEach((item) => {
+					const row = document.createElement("tr");
+					const rowNumber = document.createElement("td");
+					rowNumber.textContent = i++;
+					row.appendChild(rowNumber);
+					keys.forEach((key) => {
+						const td = document.createElement("td");
+						td.textContent = item[key];
+						row.appendChild(td);
+					});
+					tbody.appendChild(row);
+				});
+
+				table.appendChild(thead);
+				table.appendChild(tbody);
+				return table;
+			}
+
+			document.addEventListener("DOMContentLoaded", async () => {
+				const outputDataResponse = await fetch("/output/json/{{ job.id }}");
+				if (!outputDataResponse.ok) throw new Error(`Response status: ${outputDataResponse.status}`);
+				const outputData = await outputDataResponse.json();
+				const table = createTableFromJSON(outputData.output);
+				table_container.appendChild(table);
+			});
+		</script>
+	</body>
+</html>

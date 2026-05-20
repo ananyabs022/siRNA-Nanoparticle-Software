@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html>
+	<head>
+		<title>Job Status</title>
+		<meta http-equiv="refresh" content="2" />
+		<!-- Auto-refresh every 2 seconds -->
+		<style>
+			* {
+				box-sizing: border-box;
+				padding: 0;
+				margin: 0;
+				font-family: "Courier New", Courier, monospace;
+			}
+
+			:root {
+				--ACCENT-COLOR: #b54200;
+				--BUTTON-BGCOLOR: #682600;
+				--BODY-BGCOLOR: black;
+				--BODY-COLOR: white;
+				color-scheme: dark;
+			}
+
+			html {
+				font-size: 1.2rem;
+			}
+
+			::selection {
+				background-color: var(--ACCENT-COLOR);
+			}
+
+			h1 {
+				padding: 3rem;
+				text-align: center;
+			}
+
+			body {
+				color: var(--BODY-COLOR);
+				background-color: var(--BODY-BGCOLOR);
+				display: flex;
+				flex-direction: column;
+				align-items: center;
+			}
+
+			.body-container {
+				width: 50vw;
+				display: flex;
+				flex-direction: column;
+				justify-content: center;
+				align-items: center;
+			}
+
+			.details-container {
+				padding: 1rem;
+				display: flex;
+				flex-direction: column;
+				align-items: center;
+			}
+
+			.details-container p {
+				padding: 1rem 0 0.3rem;
+			}
+
+			.progress-bar {
+				width: 100%;
+				height: 12px;
+				border-radius: 20px;
+				margin: 0.3rem;
+				--PROGRESS: 0;
+				background: linear-gradient(var(--ACCENT-COLOR) 0 0) 0 / var(--PROGRESS) no-repeat #292929;
+			}
+
+			.clicky-button {
+				font-size: 1rem;
+				margin: 0.5rem;
+				padding: 0.6rem;
+				border: 2px solid var(--ACCENT-COLOR);
+				background-color: var(--BUTTON-BGCOLOR);
+				border-radius: 5px;
+				color: var(--BODY-COLOR);
+				transition: box-shadow 0.5s;
+				text-decoration: none;
+				align-self: center;
+			}
+
+			.clicky-button:hover {
+				box-shadow: inset 0 -4rem 0 var(--ACCENT-COLOR);
+			}
+		</style>
+	</head>
+	<body>
+		<h1>Job Status</h1>
+		<div class="body-container">
+			<div class="details-container">
+				<p><strong>ID:</strong> {{ job.id }}</p>
+				<p>{{ job.details }}</p>
+				<div class="progress-bar"></div>
+			</div>
+			{% if job.status == "complete" %}
+			<a href="/output?job_id={{ job.id }}" class="clicky-button">View Output</a>
+			{% endif %}
+		</div>
+		<script>
+			document.addEventListener("DOMContentLoaded", () => {
+				const loader = document.querySelector(".progress-bar");
+				loader.style.setProperty("--PROGRESS", "{{ job.progress }}%");
+			});
+		</script>
+	</body>
+</html>

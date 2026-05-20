@@ -1,0 +1,5 @@
+.idea
+venv
+.env
+chrome-linux64
+temporary_storage
